@@ -86,16 +86,22 @@ defaultContentLanguage = 'en'
   weight = 4
 
 [[menu.main]]
+  identifier = 'tools'
+  name = 'Tools'
+  url = '/tools/'
+  weight = 5
+
+[[menu.main]]
   identifier = 'publications'
   name = 'Publications'
   url = '/publications/'
-  weight = 5
+  weight = 6
 
 [[menu.main]]
   identifier = 'contact'
   name = 'Contact'
   url = '/contact/'
-  weight = 6
+  weight = 7
 
 [[menu.social]]
   identifier = 'github'

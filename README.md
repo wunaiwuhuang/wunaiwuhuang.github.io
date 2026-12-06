@@ -22,8 +22,10 @@ Built with [Hugo](https://gohugo.io) (Stack theme), deployed via GitHub Actions 
 .
 ├── .github/workflows/gh-pages.yml   # CI: build & deploy on push to master
 ├── hugo.toml                         # Site config (theme, menus, widgets, params)
-├── archetypes/                       # `hugo new` templates
+├── archetypes/                       # `hugo new` templates (default.md, tools.md)
 ├── assets/                           # SASS/JS overrides (Hugo Pipes)
+│   ├── scss/custom.scss              # Site styles (Tools styles at the end)
+│   └── js/tools/                     # One vanilla script per tool (<slug>.js)
 ├── content/
 │   ├── _index.md                     # Homepage
 │   ├── about/index.md                # About (education, research, skills, awards)
@@ -32,11 +34,17 @@ Built with [Hugo](https://gohugo.io) (Stack theme), deployed via GitHub Actions 
 │   ├── projects/                     # Research projects
 │   │   ├── _index.md                 # Project listing
 │   │   └── <slug>.md                 # Individual project
+│   ├── tools/                        # Browser-based tools (single-file pages)
+│   │   ├── _index.md                 # Tool listing
+│   │   └── <slug>.md                 # Individual tool
 │   ├── publications/index.md         # Publication list
 │   ├── contact/index.md              # Contact info
 │   ├── search/index.md               # Search page (layout: search)
 │   └── archives/index.md             # Archives page (layout: archives)
 ├── layouts/                          # Custom template overrides
+│   ├── tools/list.html               # /tools/ listing (auto-enumerates .Pages)
+│   ├── tools/single.html             # Tool page shell (partial + script loader)
+│   └── _partials/tools/<slug>.html   # Per-tool form and results markup
 ├── static/                           # Static files (images, files, favicon)
 │   └── images/                       # Put all images here
 ├── themes/stack/                     # Theme (git submodule, do not edit directly)
@@ -72,6 +80,7 @@ Posts appear on the homepage automatically, sorted by `date`.
 - Categories use Title Case: `Coding Notes`, `Math Note`, `Machine Learning`, `Astronomy Note`, `Project`.
 - Keep tags to five or fewer per post.
 - The Archives page lists blog posts only; projects and publications stay in their own sections.
+- Tools live in `content/tools/` as single Markdown files (not leaf bundles). The `tool` value must match the file slug; each tool appears on `/tools/` and stays out of Posts, Archives, and the homepage Latest feed.
 
 ### Add a New Project
 
@@ -90,6 +99,48 @@ period: "Mar. 2025 — Present"            # custom, shown on card
 project_type: "Independent Project"      # custom badge; avoid reserved `type`
 ---
 ```
+
+### Add a New Tool
+
+Tools are small, browser-only calculators. Each one is a single Markdown page plus a template partial and a script; all computation happens client-side.
+
+```bash
+hugo new tools/my-tool.md
+```
+
+This creates `content/tools/my-tool.md` — a single file, not a leaf bundle. Front matter:
+
+```yaml
+---
+title: "My Tool"
+date: 2026-12-06
+description: "One-line summary shown on the tool card"
+tool_type: "Cloning"          # optional badge on the listing
+tool: "my-tool"               # must match the file slug
+tags: ["Molecular Biology"]   # optional
+draft: true                   # hidden from production builds
+---
+```
+
+The archetype (`archetypes/tools.md`) fills `tool` from the filename and sets `draft: true`, so a new tool stays out of production until you set `draft` to `false` (or remove the line). Preview drafts with `hugo server -D` and open `/tools/my-tool/`.
+
+A finished tool needs three matching pieces:
+
+| Purpose | Path |
+|---|---|
+| Page content and method notes | `content/tools/my-tool.md` |
+| Form and results markup | `layouts/_partials/tools/my-tool.html` |
+| Interaction and calculation | `assets/js/tools/my-tool.js` |
+
+Styles go in the Tools section at the end of `assets/scss/custom.scss`.
+
+Rules:
+
+- The `tool` value, the partial filename, and the JS filename must all equal the page slug exactly.
+- Pure front end only: no backend, external API, new third-party scripts or fonts, or tracking. The theme's existing Lato font and main JS are baseline, not added by the tool.
+- Tool pages do not use KaTeX; write formulas in fenced code blocks or `<code>`. This keeps KaTeX's CDN request off the tools pages.
+- The `/tools/` listing is generated automatically by `layouts/tools/list.html` from `content/tools/*.md`; no manual list edits.
+- Tool pages are excluded from Posts, Archives, and the homepage Latest feed.
 
 ### Edit the About / Publications / Contact Pages
 

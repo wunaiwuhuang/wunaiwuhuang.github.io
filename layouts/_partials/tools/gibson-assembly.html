@@ -1,0 +1,121 @@
+{{- /* Gibson Assembly calculator: form, result table and fixed test hooks. */ -}}
+<section class="ga-tool" data-ga-tool>
+    <form class="ga-form" id="ga-form" novalidate>
+        <fieldset class="ga-panel">
+            <legend>Reaction settings</legend>
+            <div class="ga-grid">
+                <label class="ga-field" for="ga-vrxn">
+                    <span>Reaction volume (µL)</span>
+                    <input id="ga-vrxn" name="vRxn" type="number" inputmode="decimal" min="0" step="0.1" value="20.0" autocomplete="off">
+                </label>
+                <label class="ga-field" for="ga-vmix">
+                    <span>GA master mix (µL)</span>
+                    <input id="ga-vmix" name="vMix" type="number" inputmode="decimal" min="0" step="0.1" value="15.0" autocomplete="off">
+                </label>
+                <label class="ga-field" for="ga-vavail">
+                    <span>Available for DNA + water (µL)</span>
+                    <input id="ga-vavail" type="number" inputmode="decimal" value="5.0" readonly tabindex="-1">
+                </label>
+                <label class="ga-field" for="ga-mcap">
+                    <span>Vector mass cap (ng)</span>
+                    <input id="ga-mcap" name="mCap" type="number" inputmode="decimal" min="0" step="any" value="50" list="ga-mcap-options" autocomplete="off">
+                </label>
+                <label class="ga-field" for="ga-vmin">
+                    <span>Minimum accurate pipetting (µL)</span>
+                    <input id="ga-vmin" name="vMin" type="number" inputmode="decimal" min="0" step="0.1" value="0.5" autocomplete="off">
+                </label>
+            </div>
+            <datalist id="ga-mcap-options">
+                <option value="50"></option>
+                <option value="100"></option>
+            </datalist>
+        </fieldset>
+
+        <fieldset class="ga-panel">
+            <legend>Vector</legend>
+            <div class="ga-grid">
+                <label class="ga-field" for="ga-vname">
+                    <span>Name</span>
+                    <input id="ga-vname" type="text" value="Vector" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="ga-field" for="ga-vlen">
+                    <span>Length (bp)</span>
+                    <input id="ga-vlen" type="number" inputmode="numeric" min="1" step="1" autocomplete="off">
+                </label>
+                <label class="ga-field" for="ga-vconc">
+                    <span>Concentration (ng/µL)</span>
+                    <input id="ga-vconc" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                </label>
+                <label class="ga-field" for="ga-va230">
+                    <span>A260/A230 (optional)</span>
+                    <input id="ga-va230" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="ga-panel">
+            <legend>Inserts</legend>
+            <div class="ga-inserts" id="ga-inserts"></div>
+            <div class="ga-insert-actions">
+                <button type="button" class="ga-btn ga-btn-secondary" id="ga-add-insert">Add insert</button>
+                <p class="ga-hint">
+                    Ratio is recommended automatically: 5 for inserts under 200 bp,
+                    otherwise 3 for one or two inserts and 2 for three or more.
+                    Editing a ratio turns the recommendation off for that insert.
+                </p>
+            </div>
+        </fieldset>
+
+        <div class="ga-actions">
+            <button type="submit" class="ga-btn ga-btn-primary">Calculate</button>
+            <button type="button" class="ga-btn ga-btn-ghost" id="ga-reset">Restore defaults</button>
+        </div>
+
+        <div class="ga-errors" id="ga-errors" role="alert" hidden></div>
+    </form>
+
+    <section class="ga-results" id="ga-results" hidden aria-live="polite">
+        <header class="ga-results-header">
+            <div class="ga-results-heading">
+                <h2 class="ga-results-title">Pipetting plan</h2>
+                <p class="ga-summary" id="ga-summary"></p>
+            </div>
+            <div class="ga-copy-wrap">
+                <button type="button" class="ga-btn ga-btn-primary" id="ga-copy">Copy for OneNote</button>
+                <span class="ga-copy-status" id="ga-copy-status" role="status" aria-live="polite"></span>
+            </div>
+        </header>
+
+        <div class="ga-stats" id="ga-stats"></div>
+
+        <div class="ga-table-wrap">
+            <table class="ga-table" id="ga-table">
+                <caption class="ga-table-caption">Pipetting plan for one reaction</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">Vector only (µL)</th>
+                        <th scope="col">Vector + Insert (µL)</th>
+                        <th scope="col">Mass (ng)</th>
+                        <th scope="col">fmol</th>
+                        <th scope="col">Ratio (I:V)</th>
+                    </tr>
+                </thead>
+                <tbody id="ga-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="ga-checks" id="ga-warnings"></div>
+
+        <p class="ga-footnote">
+            Volumes are rounded to 0.1 µL and never exceed the available volume.
+            Masses, femtomoles and ratios are calculated from the rounded volumes,
+            using 650 Da/bp for double-stranded DNA. Check the warnings before
+            pipetting.
+        </p>
+    </section>
+
+    <noscript>
+        <p class="ga-noscript">This calculator needs JavaScript to run. All calculations happen in your browser.</p>
+    </noscript>
+</section>

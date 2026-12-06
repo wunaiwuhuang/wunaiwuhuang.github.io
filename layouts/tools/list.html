@@ -1,0 +1,42 @@
+{{ define "main" }}
+    <header>
+        <h3 class="section-title">{{ .Title }}</h3>
+        {{ with .Description }}
+            <p class="tool-intro">{{ . }}</p>
+        {{ end }}
+        {{ with .Content }}
+            <div class="tool-body">{{ . }}</div>
+        {{ end }}
+    </header>
+
+    {{ with .Pages }}
+    <section class="tool-list">
+        {{ range . }}
+        <article class="tool-card">
+            <div class="tool-card-head">
+                <h2 class="tool-card-title">
+                    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                </h2>
+                {{ with .Params.tool_type }}<span class="tool-type">{{ . }}</span>{{ end }}
+            </div>
+
+            <p class="tool-summary">{{ .Description | default (.Summary | plainify | truncate 220) }}</p>
+
+            {{ with .GetTerms "tags" }}
+            <div class="tool-tags">
+                {{ range . }}
+                    <a href="{{ .RelPermalink }}" class="tool-tag">{{ .LinkTitle }}</a>
+                {{ end }}
+            </div>
+            {{ end }}
+
+            <a class="tool-open" href="{{ .RelPermalink }}">Open tool →</a>
+        </article>
+        {{ end }}
+    </section>
+    {{ else }}
+    <p class="tool-empty">No tools yet.</p>
+    {{ end }}
+
+    {{ partialCached "footer/footer" . }}
+{{ end }}

@@ -1,0 +1,35 @@
+{{ define "body-class" }}article-page tool-page{{ end }}
+
+{{ define "main" }}
+    {{- $tool := .Params.tool | default .File.ContentBaseName -}}
+    <article class="main-article tool-page">
+        <header class="article-header">
+            <div class="article-details">
+                <div class="article-title-wrapper">
+                    <h1 class="article-title">{{ .Title }}</h1>
+                    {{ with .Params.description }}
+                    <h3 class="article-subtitle">{{ . }}</h3>
+                    {{ end }}
+                </div>
+            </div>
+        </header>
+
+        <section class="article-content">
+            {{ with $tool }}{{ partial (printf "tools/%s.html" .) $ }}{{ end }}
+
+            {{ with .Content }}
+            <div class="tool-notes">
+                {{ . }}
+            </div>
+            {{ end }}
+        </section>
+    </article>
+
+    {{ $js := resources.Get (printf "js/tools/%s.js" $tool) }}
+    {{ with $js }}
+    {{ $js = . | minify | fingerprint }}
+    <script src="{{ $js.RelPermalink }}" defer integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
+    {{ end }}
+
+    {{ partialCached "footer/footer" . }}
+{{ end }}
